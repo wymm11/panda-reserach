@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-theme-preference="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="潘大团队 AI 投研分身 — 结构化研究问答与证据追踪" />
+    <meta name="theme-color" content="#f4f5f8" />
+    <title>潘大团队 AI 投研分身</title>
+    <link rel="icon" href="./brand.jpg" />
+    <script>
+      (function () {
+        try {
+          var preference = localStorage.getItem("ai-market-demo-theme-v1") || "light";
+          if (!["light", "dark", "system"].includes(preference)) preference = "light";
+          var theme = preference === "system"
+            ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+            : preference;
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.dataset.themePreference = preference;
+          document.documentElement.style.colorScheme = theme;
+        } catch (_) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+      <symbol id="i-panel-right" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></symbol>
+      <symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18m6-6-3-3 3-3"/></symbol>
+      <symbol id="i-panel-right-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18m-6-6 3-3-3-3"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 16h10"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+      <symbol id="i-square" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+      <symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="M12 8v4m0 4h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.7 2.2 18a2 2 0 0 0 1.8 3h16a2 2 0 0 0 1.8-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 13h.01M11 13h.01M15 13h.01M19 13h.01M7 16h10"/></symbol>
+    </svg>
+
+    <div class="research-app">
+      <a class="skip-link" href="#research-answer">跳到研究回答</a>
+
+      <header class="app-header">
+        <div class="header-brand-group">
+          <button class="icon-button history-trigger" id="openHistory" type="button" aria-label="打开历史会话">
+            <svg><use href="#i-history" /></svg>
+          </button>
+          <div class="brand-mark" aria-hidden="true"><img src="./brand.jpg" alt="" /></div>
+          <div class="brand-copy"><span>潘大团队</span><strong>AI 投研分身</strong></div>
+        </div>
+
+        <div class="header-skill">
+          <span class="header-skill-label">当前 Skill</span>
+          <div class="skill-dropdown" id="skillDropdown">
+            <button class="skill-dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" id="skillSelector">
+              <span class="skill-dropdown-current">潘大团队 AI 投研分身</span>
+              <svg class="skill-dropdown-arrow" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <ul class="skill-dropdown-menu" role="listbox" aria-label="选择投研 Skill">
+              <li role="option" data-value="panda" class="is-selected"><span class="skill-option-dot"></span>潘大团队 AI 投研分身</li>
+              <li role="option" data-value="buffett"><span class="skill-option-dot"></span>巴菲特 · 价值投资视角</li>
+              <li role="option" data-value="munger"><span class="skill-option-dot"></span>查理芒格 · 多元思维模型</li>
+              <li role="option" data-value="lynch"><span class="skill-option-dot"></span>彼得林奇 · 成长股选股</li>
+              <li role="option" data-value="soros"><span class="skill-option-dot"></span>索罗斯 · 反射性与宏观对冲</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="primary-button" id="headerNewResearch" type="button">
+            <svg><use href="#i-plus" /></svg><span>新研究</span>
+          </button>
+          <div class="theme-toggle" role="group" aria-label="主题模式">
+            <button class="theme-toggle-btn" data-theme-pref="light" type="button" aria-label="浅色">
+              <svg><use href="#i-sun" /></svg>
+            </button>
+            <button class="theme-toggle-btn" data-theme-pref="dark" type="button" aria-label="深色">
+              <svg><use href="#i-moon" /></svg>
+            </button>
+            <button class="theme-toggle-btn" data-theme-pref="system" type="button" aria-label="跟随系统">
+              <svg><use href="#i-monitor" /></svg>
+            </button>
+          </div>
+          <button class="icon-button sources-trigger" id="openSources" type="button" aria-label="打开来源面板">
+            <svg><use href="#i-panel-right" /></svg>
+          </button>
+          <details class="user-menu" id="userMenu">
+            <summary class="icon-button" aria-label="打开用户与历史设置"><svg><use href="#i-user" /></svg></summary>
+            <div class="user-menu-popover">
+              <div><strong>当前设备</strong><span>历史会话保留30天</span></div>
+              <button id="clearHistory" type="button">清除全部历史</button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <div class="workspace-layout">
+        <aside class="history-panel" id="historyPanel" aria-label="历史会话">
+          <div class="sidebar-heading">
+            <div><span>研究记录</span><strong>历史会话</strong></div>
+            <button class="icon-button drawer-close" id="closeHistory" type="button" aria-label="关闭历史会话"><svg><use href="#i-panel-left-close" /></svg></button>
+          </div>
+          <button class="new-conversation-button" id="sidebarNewResearch" type="button"><svg><use href="#i-plus" /></svg>开始新研究</button>
+          <label class="conversation-search">
+            <svg><use href="#i-search" /></svg><span class="sr-only">搜索历史会话</span>
+            <input id="conversationSearch" type="search" placeholder="搜索最近30天" autocomplete="off" />
+            <kbd>/</kbd>
+          </label>
+          <nav class="conversation-groups" id="conversationGroups" aria-label="最近30天会话"></nav>
+          <p class="retention-note">历史会话按最后活动时间滚动保留30天。</p>
+        </aside>
+
+        <main class="research-main" id="research-answer" tabindex="-1">
+          <div class="preview-banner" id="previewBanner" role="status">
+            <svg><use href="#i-flask" /></svg>
+            <span><strong>研究就绪</strong><span id="previewText">输入研究问题，AI 投研分身将按潘大团队体系展开结构化分析。</span></span>
+          </div>
+
+          <div class="run-progress" id="runProgress" aria-hidden="true"><span></span></div>
+
+          <div class="run-summary" aria-label="研究运行信息">
+            <span><svg><use href="#i-layers" /></svg><b id="modeSummary">标准模式</b></span>
+            <span><svg><use href="#i-clock" /></svg><b id="timeSummary">最近研究 · 18秒</b></span>
+            <span><svg><use href="#i-shield-check" /></svg><b id="validationSummary">来源ID已校验</b></span>
+          </div>
+
+          <section class="empty-research" id="emptyResearch" hidden>
+            <div class="empty-mark" aria-hidden="true"><img src="./brand.jpg" alt="" /></div>
+            <p>新的研究会话</p>
+            <h1>从一个值得验证的问题开始</h1>
+            <span>描述研究对象、时间范围与最关心的变量，AI 投研分身将生成完整的研究反馈。</span>
+            <div class="suggestion-list" aria-label="问题建议">
+              <button type="button" data-suggestion="当前存储周期最值得跟踪的三个变量是什么？">存储周期的关键变量</button>
+              <button type="button" data-suggestion="如何区分短期补库与终端真实需求？">区分补库与真实需求</button>
+              <button type="button" data-suggestion="哪些反方证据会使当前判断失效？">检查逻辑失效条件</button>
+            </div>
+          </section>
+
+          <article class="answer-document" id="answerDocument" aria-labelledby="answer-title">
+            <header class="answer-title-block">
+              <p class="answer-kicker">结构化研究回答</p>
+              <h1 id="answer-title">存储周期的关键验证指标</h1>
+              <div class="answer-meta-row">
+                <span class="semantic-badge" data-tone="warning"><svg><use href="#i-circle-dot" /></svg>继续验证</span>
+                <span>按潘大团队投研体系推演</span><span id="sourceCount">4项采用来源</span>
+              </div>
+            </header>
+
+            <section class="conclusion-callout" data-tone="warning">
+              <div class="conclusion-status"><svg><use href="#i-check" /></svg><span>结论先行</span><small>AI驱动景气仍在验证，消费端需求分化加剧</small></div>
+              <p>当前证据支持AI驱动的存储需求（HBM、服务器DRAM、企业级SSD）仍是核心增长引擎，DRAM合约价同比涨58-63%、NAND涨70-75%创15年新高。但Q3 2026涨速已明显放缓（DRAM环比+13-18%、NAND+10-15%），大摩预警价格可能在Q4见顶。关键问题是AI数据中心需求能否对冲消费端走弱和OEM库存高企的压力。</p>
+              <span class="source-reference-list" aria-label="引用来源">
+                <button class="source-reference" data-source-id="K1" type="button">K1</button><button class="source-reference" data-source-id="K2" type="button">K2</button><button class="source-reference" data-source-id="W1" type="button">W1</button><button class="source-reference" data-source-id="W2" type="button">W2</button>
+              </span>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-circle-dot" /></svg></span><div><p>决定判断变化的少数指标</p><h2>关键变量</h2></div></header>
+              <div class="key-variable-grid">
+                <article class="variable-card"><p>AI需求强度</p><strong>结构性扩张</strong><span>HBM供不应求延续至2028年，高盛预测2026年AI将消耗超50% DRAM产能；SK Hynix Q1 HBM市占56.4%，三巨头全部通过Nvidia Vera Rubin认证。</span><span class="source-reference-list"><button class="source-reference" data-source-id="K1" type="button">K1</button><button class="source-reference" data-source-id="W1" type="button">W1</button></span></article>
+                <article class="variable-card"><p>价格与库存拐点</p><strong>涨速放缓</strong><span>TrendForce: Q3常规DRAM合约价环比+13-18%、NAND+10-15%，增速较前季明显回落；PC OEM在H1激进建库存，对涨价接受度下降。</span><span class="source-reference-list"><button class="source-reference" data-source-id="K2" type="button">K2</button></span></article>
+                <article class="variable-card"><p>供给纪律与产能</p><strong>仍需跟踪</strong><span>Micron FY26资本开支上调至超250亿美元，三星HBM4良率约70%加速追赶，SK Hynix与三星HBM4E份额差距2027年或缩至5个百分点。</span><span class="source-reference-list"><button class="source-reference" data-source-id="W2" type="button">W2</button></span></article>
+              </div>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-file" /></svg></span><div><p>事实与推演分开呈现</p><h2>事实依据</h2></div></header>
+              <div class="facts-table" role="table" aria-label="事实依据">
+                <div class="facts-row" role="row"><span class="facts-index">01</span><p>SK Hynix 2026Q1营收356亿美元，营业利润同比+60.3%，HBM市占56.4%；韩国半导体出口+199.5%，SK Hynix市值超越三星成韩国第一。</p><span><span class="source-reference-list"><button class="source-reference" data-source-id="K1" type="button">K1</button><button class="source-reference" data-source-id="K2" type="button">K2</button></span></span></div>
+                <div class="facts-row" role="row"><span class="facts-index">02</span><p>TrendForce Q3调查：常规DRAM合约价+13-18% QoQ、NAND+10-15% QoQ，涨速放缓；服务器DRAM受LTA锁定，Client SSD因OEM库存高企议价拉长，NAND wafer涨价大幅收敛。</p><span><span class="source-reference-list"><button class="source-reference" data-source-id="W1" type="button">W1</button><button class="source-reference" data-source-id="W2" type="button">W2</button></span></span></div>
+              </div>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-file" /></svg></span><div><p>历史资料与当前适用性</p><h2>潘大团队历史研究</h2></div></header>
+              <div class="analysis-copy"><p>潘大团队历史框架强调：先判断需求是短期补库还是终端真实增长，再用库存、价格和供给响应做交叉验证。当前AI驱动的HBM和企业级SSD需求属于结构性增长，但消费级DRAM和Client SSD的涨价更多受产能挤压（AI优先排产）和渠道补库驱动，终端需求并未同步走强。单一价格信号容易把短期弹性误判为完整周期。</p><span class="source-reference-list"><button class="source-reference" data-source-id="K1" type="button">K1</button><button class="source-reference" data-source-id="K2" type="button">K2</button></span></div>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-arrow-right" /></svg></span><div><p>判断路径</p><h2>方法论分析</h2></div></header>
+              <div class="analysis-copy"><p>当前最重要的不是预测精确价格点位，而是建立验证顺序：先看AI数据中心订单和云厂资本开支的持续性（Goldman Sachs预测AI短缺延续至2028），再看原厂库存和渠道库存变化（TrendForce显示PC OEM库存高企），最后检查HBM4扩产和良率对供给端的影响（三星良率~70%仍追赶SK Hynix）。三项信号方向一致时，景气延续的置信度才应提高。大摩预警Q4价格见顶是当前最重要的反方信号。</p><span class="source-reference-list"><button class="source-reference" data-source-id="K1" type="button">K1</button><button class="source-reference" data-source-id="W1" type="button">W1</button><button class="source-reference" data-source-id="W2" type="button">W2</button></span></div>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-eye" /></svg></span><div><p>条件变化，而不是点位预测</p><h2>情景分析</h2></div></header>
+              <div class="scenario-grid">
+                <article class="scenario-card"><div class="scenario-title"><span>01</span><h3>乐观</h3></div><ul><li>AI推理需求持续扩散</li><li>HBM供给瓶颈延续至2028</li><li>消费端需求回暖</li></ul><p>价格上行周期延续，头部厂商盈利持续扩张，存储超级周期可信度显著提高。</p><span class="source-reference-list"><button class="source-reference" data-source-id="K1" type="button">K1</button><button class="source-reference" data-source-id="W1" type="button">W1</button></span></article>
+                <article class="scenario-card"><div class="scenario-title"><span>02</span><h3>基准</h3></div><ul><li>AI需求强劲但消费分化</li><li>HBM产能逐步释放</li><li>价格涨速放缓</li></ul><p>行业维持分化修复，AI相关品类维持高景气，消费类存储承压，企业间产品结构差异扩大。</p><span class="source-reference-list"><button class="source-reference" data-source-id="K2" type="button">K2</button><button class="source-reference" data-source-id="W2" type="button">W2</button></span></article>
+                <article class="scenario-card"><div class="scenario-title"><span>03</span><h3>悲观</h3></div><ul><li>大摩预警兑现价格Q4见顶</li><li>AI资本开支增速放缓</li><li>消费端库存去化失败</li></ul><p>价格修复提前结束，周期判断重新转弱，模组厂低价库存耗尽后盈利快速回落。</p><span class="source-reference-list"><button class="source-reference" data-source-id="W2" type="button">W2</button></span></article>
+              </div>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-shield-alert" /></svg></span><div><p>不能被默认折叠</p><h2>风险与反方证据</h2></div></header>
+              <div class="risk-panel"><ul class="statement-list"><li>大摩预警内存价格可能在2026年Q4见顶，若AI资本开支增速放缓叠加消费端需求走弱，涨价周期可能提前结束。<span class="source-reference-list"><button class="source-reference" data-source-id="W1" type="button">W1</button></span></li><li>PC OEM在H1 2026激进建库存，当前对涨价的接受度下降；Client SSD议价周期拉长，若库存去化失败，消费级存储价格可能率先走弱。<span class="source-reference-list"><button class="source-reference" data-source-id="W2" type="button">W2</button></span></li></ul></div>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-alert" /></svg></span><div><p>什么事实会改变当前判断</p><h2>逻辑失效条件</h2></div></header>
+              <ul class="statement-list"><li>连续两个季度出现DRAM合约价环比下降且幅度超过5%，同时HBM订单交付周期缩短，表明供给紧张缓解、周期判断应转弱。<span class="source-reference-list"><button class="source-reference" data-source-id="K2" type="button">K2</button><button class="source-reference" data-source-id="W2" type="button">W2</button></span></li></ul>
+            </section>
+
+            <section class="research-section">
+              <header class="section-heading"><span class="section-icon"><svg><use href="#i-eye" /></svg></span><div><p>把研究结论转换成跟踪清单</p><h2>后续观察</h2></div></header>
+              <ul class="statement-list"><li>DRAM/NAND合约价季度环比变化（TrendForce季度调查）<span class="source-reference-list"><button class="source-reference" data-source-id="K2" type="button">K2</button></span></li><li>三巨头资本开支指引与HBM4量产进度、良率变化<span class="source-reference-list"><button class="source-reference" data-source-id="W2" type="button">W2</button></span></li><li>AI hyperscaler资本开支实际兑现与通用服务器出货量<span class="source-reference-list"><button class="source-reference" data-source-id="W1" type="button">W1</button></span></li></ul>
+            </section>
+
+            <footer class="answer-disclaimer">本回答由AI基于潘大团队投研体系生成，引用来源均已标注；不代表团队任何成员的实时发言，不构成投资建议。</footer>
+          </article>
+
+          <form class="research-composer" id="researchComposer">
+            <label for="researchQuestion">继续追问</label>
+            <div class="composer-box">
+              <textarea id="researchQuestion" placeholder="追问关键假设、反方情景或失效条件" rows="2"></textarea>
+              <div class="composer-toolbar">
+                <fieldset id="modeSelector"><legend class="sr-only">回答深度</legend>
+                  <label><input type="radio" name="research-mode" value="fast" /><span>快速</span></label>
+                  <label><input type="radio" name="research-mode" value="standard" checked /><span>标准</span></label>
+                  <label><input type="radio" name="research-mode" value="deep" /><span>深度</span></label>
+                </fieldset>
+                <div class="composer-actions"><span class="shortcut-label"><kbd>⌘</kbd><kbd>Enter</kbd></span><button class="send-button" id="sendButton" type="submit" aria-label="发送研究问题"><svg><use href="#i-arrow-up" /></svg></button></div>
+              </div>
+            </div>
+            <p class="composer-helper" id="composerHelper" aria-live="polite">回答会重新检索证据；会话记录保存在当前浏览器。</p>
+          </form>
+        </main>
+
+        <aside class="source-panel" id="sourcePanel" aria-label="来源证据">
+          <div class="sidebar-heading source-heading">
+            <div><span>证据覆盖</span><strong>来源证据</strong></div>
+            <button class="icon-button drawer-close" id="closeSources" type="button" aria-label="关闭来源证据"><svg><use href="#i-panel-right-close" /></svg></button>
+          </div>
+          <dl class="coverage-grid"><div><dt>采用来源</dt><dd>4</dd></div><div><dt>一手资料</dt><dd>1</dd></div><div><dt>团队资料</dt><dd>2</dd></div></dl>
+          <div class="coverage-status"><svg><use href="#i-shield-check" /></svg><div><strong>来源引用已关联</strong><span>点击正文中的来源编号，可定位并查看对应证据。</span></div></div>
+          <ol class="source-preview-list" id="sourcePreviewList"></ol>
+        </aside>
+      </div>
+
+      <button class="drawer-scrim" id="drawerScrim" type="button" aria-label="关闭侧栏" hidden></button>
+      <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+      <dialog class="source-dialog" id="sourceDialog" aria-labelledby="sourceDialogTitle">
+        <button class="dialog-close" id="closeSourceDialog" type="button" aria-label="关闭证据详情"><svg><use href="#i-x" /></svg></button>
+        <span class="dialog-eyebrow" id="sourceDialogMeta">证据片段</span>
+        <h2 id="sourceDialogTitle"></h2>
+        <p id="sourceDialogExcerpt"></p>
+        <div class="dialog-notice"><svg><use href="#i-flask" /></svg><span>证据片段用于展示来源引用交互，完整原文请查阅对应来源。</span></div>
+      </dialog>
+    </div>
+  </body>
+</html>
